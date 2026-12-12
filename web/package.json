@@ -1,0 +1,9 @@
+{
+  "name": "scratchbridge-preview",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Static scratchblocks preview template",
+  "dependencies": {
+    "scratchblocks": "3.7.1"
+  }
+}

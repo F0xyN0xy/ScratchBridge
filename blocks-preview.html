@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ScratchBridge · Block Preview</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { max-width: 1000px; margin: 0 auto; padding: 2rem; background: Canvas; color: CanvasText; }
+    header { margin-bottom: 1.5rem; }
+    .panel { border: 1px solid color-mix(in srgb, CanvasText 18%, transparent); border-radius: 12px; padding: 1.25rem; overflow-x: auto; }
+    .blocks { min-height: 120px; }
+    .note { color: GrayText; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ScratchBridge · Scratch block preview</h1>
+    <p class="note">Visual approximation of the supported Python subset. This page does not create an .sb3 file.</p>
+  </header>
+  <main class="panel">
+    <pre class="blocks">when flag clicked
+    move (10) steps
+    turn cw (15) degrees
+    say (Hello from ScratchBridge!)
+    repeat (3)
+        move (5) steps
+</pre>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/scratchblocks@3.7.1/build/scratchblocks.min.js"></script>
+  <script>
+    if (window.scratchblocks) {
+      window.scratchblocks.renderMatching("pre.blocks", {
+        style: "scratch3",
+        languages: ["en"]
+      });
+    } else {
+      document.querySelector(".blocks").textContent = "Could not load scratchblocks. Check your internet connection.";
+    }
+  </script>
+</body>
+</html>

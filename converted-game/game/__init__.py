@@ -1,0 +1,1 @@
+"""Generated game source package."""
