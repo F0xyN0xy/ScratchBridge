@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 import sys
 
@@ -49,8 +50,20 @@ def _sb3_to_python(args: argparse.Namespace) -> int:
 
 def _sb3_to_game(args: argparse.Namespace) -> int:
     project = load_sb3(args.input)
-    output = export_python_project(project, args.out_dir)
-    print(f"Wrote organized Python source bundle to {output}")
+    output_dir = args.out_dir or str(Path("imported-games") / Path(args.input).stem)
+    output = export_python_project(project, output_dir)
+    diagnostics = json.loads((output / "diagnostics.json").read_text(encoding="utf-8"))
+    print(f"Wrote ScratchBridge game bundle to {output}")
+    if diagnostics:
+        print(f"Warning: {len(diagnostics)} translation diagnostic(s). Review {output / 'diagnostics.json'}")
+        for item in diagnostics[:12]:
+            target = f" [{item.get('target')}]" if item.get("target") else ""
+            print(f"  - {item.get('code')}{target}: {item.get('message')}")
+        if len(diagnostics) > 12:
+            print(f"  ... and {len(diagnostics) - 12} more; see diagnostics.json")
+    else:
+        print("No unsupported blocks or script limitations were detected by the current checker.")
+    print("Run the generated game with: python " + str(output / "main.py"))
     return 0
 
 
@@ -78,7 +91,7 @@ def main() -> None:
     convert.set_defaults(func=_sb3_to_python)
     bundle = sub.add_parser("sb3-to-game", help="Export an .sb3 project into an organized Python source bundle.")
     bundle.add_argument("input")
-    bundle.add_argument("--out-dir", default="converted-game")
+    bundle.add_argument("--out-dir", help="Output directory (default: imported-games/<project-name>).")
     bundle.set_defaults(func=_sb3_to_game)
     preview = sub.add_parser("python-to-preview", aliases=["code-to-preview"], help="Render a supported Python subset as Scratch blocks.")
     preview.add_argument("input")
@@ -87,7 +100,7 @@ def main() -> None:
     args = parser.parse_args()
     try:
         raise SystemExit(args.func(args))
-    except (SB3LoadError, UnsupportedBlockError, PreviewError, ValueError, OSError) as exc:
+    except (SB3LoadError, UnsupportedBlockError, PreviewError, ValueError, OSError, RuntimeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         raise SystemExit(2) from exc
 

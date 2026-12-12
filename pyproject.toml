@@ -13,6 +13,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+runtime = ["pygame>=2.6"]
 
 [project.scripts]
 scratchbridge = "scratchbridge.cli:main"

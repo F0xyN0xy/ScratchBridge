@@ -9,7 +9,14 @@ import math
 class BlockGraph:
     def __init__(self, target: dict[str, Any]):
         self.target = target
-        self.blocks: dict[str, dict[str, Any]] = target.get("blocks", {}) or {}
+        raw_blocks = target.get("blocks", {}) or {}
+        # Scratch stores each block ID as the dictionary key; the block object
+        # itself does not necessarily contain an "id" property.
+        self.blocks: dict[str, dict[str, Any]] = {
+            str(block_id): ({**block, "id": str(block.get("id") or block_id)})
+            for block_id, block in raw_blocks.items()
+            if isinstance(block, dict)
+        }
 
     def field(self, block: dict[str, Any], name: str, default: Any = None) -> Any:
         value = block.get("fields", {}).get(name)
@@ -42,6 +49,13 @@ class BlockGraph:
                     return (int(number) if number.is_integer() else number) if math.isfinite(number) else 0
                 except (TypeError, ValueError):
                     return 0
+            if primitive_type == 12:
+                variable_id = value[2] if len(value) > 2 else None
+                return {
+                    "opcode": "data_variable",
+                    "id": str(variable_id or ""),
+                    "fields": {"VARIABLE": [primitive_value, variable_id]},
+                }
             return primitive_value
         return value
 
